@@ -22,6 +22,15 @@ until `coi health` shows no "Not enough uid/gid". Confirmation check (creates an
 `incus launch images:alpine/edge t-probe2 -c security.idmap.isolated=true` (expected to show the same error if
 coi asks for an exclusive range); then `incus delete -f t-probe t-probe2`.
 
+**Do not add a second root block to /etc/subuid and /etc/subgid.** Tried on the workstation
+(2026-11-28): with `root:300000:65536` added to both files and incus restarted, `nextcloud-server`
+(a container with `raw.idmap`) failed to start: `newuidmap ... 0 100000 2100 ... 0 300000 2100 ...:
+write to uid_map failed: Invalid argument` (container id 0 mapped twice). Rolling the lines back and
+restarting incus fixed it; its stored `volatile.idmap.*` had never changed. The original uid/gid
+failure of `coi health` is therefore still unexplained. Next evidence needed: the exact error of
+`incus launch images:alpine/edge t-probe2 -c security.idmap.isolated=true`, or run the tests on a
+separate Incus host or VM.
+
 Results: `results/<ID>.txt` in the spec's result-sheet format, `results/_summary.tsv`.
 `adapter.sh` is the only file that knows coi's CLI. It uses `coi run --profile P -- CMD`
 (from `coi --help`); whether `coi run` reuses a persistent container and which slot it
