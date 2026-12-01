@@ -157,3 +157,10 @@ Makefile
 __pycache__/
 *.pyc
 
+# AI provenance: capture-proxy logs, session transcripts and scoped copies
+# stay out of the repository (RFC 0005; .provenance/README.md, "Evidence
+# handling" and "Retention"). The default proxy log is provcap.jsonl and
+# transcripts are *.jsonl; a pattern is only a safety net, keep them
+# outside the repository.
+.provpaws/
+*.jsonl

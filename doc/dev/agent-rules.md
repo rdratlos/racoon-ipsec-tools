@@ -50,7 +50,9 @@ python3 tools/prov.py declare --statement pending --reported-by manual \
   fixes to your own work. After a rebase or an amend, check that the
   trailers are still there (`git log --format=%B`).
 - Do not commit capture logs, transcripts or prompts (`.provpaws/`,
-  `provcap.jsonl` are git-ignored).
+  `provcap.jsonl` are git-ignored; keep them outside the repository
+  anyway). A session that runs through the capture proxy follows
+  "Evidence handling" and "Retention" in `.provenance/README.md`.
 - In pull request descriptions, review replies and reports, name a commit
   of your branch by its subject or its `Provenance-Id`, not by its SHA.
   Attesting rewrites the commit messages, so every SHA from before the

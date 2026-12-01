@@ -300,6 +300,90 @@ neutral `model_id` that your organisation resolves internally. Withheld
 models may not write files under the critical paths in `policy.toml`,
 because nobody outside your organisation could act on a recall.
 
+## Evidence handling for gateway and router sessions
+
+For a session whose harness reaches the model through a gateway or router
+(KITCH), or wherever you want `router` or `api` evidence instead of a
+declaration, run the harness through the capture proxy. The log is the
+evidence; the manifest holds only its digest, its time window, the request
+count and the deployments seen. Nothing in this section is needed for a
+`manual` declaration.
+
+### Procedure
+
+1. **One log per authoring act.** An authoring act is one session of one
+   model that wrote the files you declare. A second model editing the same
+   file is a second act: its own log, its own commit, its own manifest.
+   Correct a file by a new commit, not by rewriting the first.
+2. **Start the proxy; keep the log outside the repository.**
+   `python3 tools/provcap-proxy.py --listen localhost:8787 --upstream <provider base URL> --log <file outside the repository>`.
+   Point the harness at `localhost`, not `127.0.0.1`. The proxy appends the
+   request path to the upstream URL as it is.
+3. **Check the hop with the first prompt.** The log must gain a line. Every
+   request that reaches the proxy is logged, errors included, so an empty
+   log means the traffic bypassed it (typically an environment proxy that
+   does not exempt `localhost`). Stop and fix this before you work.
+4. **Scope and sanitize before you declare.** Keep the raw log as it is.
+   Make a copy limited to the requests of this act (route group and time
+   window), without the `endpoint` field of each entry (declare would
+   publish it) and without other host or API-base values you do not want
+   in a file someone else may be asked to review. Write a one-line scoping
+   note: the filter, the digest of the raw log and of the copy, who made it
+   and when. Today this is manual; an agent that does it says so in the PR.
+5. **Declare from the sanitized copy.**
+   `python3 tools/prov.py declare --statement pending --contrib <profile>@r<N>:<role>=<files> --scope <scopes> --evidence capture-log:<sanitized copy>`.
+   A gateway signal in the log makes declare record `router` itself. Do not
+   pass `--model`. The manifest window is the first and last entry of the
+   file you pass, so scope it to the act, not to a day of route traffic.
+6. **Say it in the pull request.** One table: manifest, profile, what it
+   covers, deployment, requests, window. Deployment traffic that is only
+   corroboration (earlier requests on the same route) goes beside the
+   table, not into a manifest that claims authorship. A manifest declared
+   after the fact says so, because its Provenance-Id time is the
+   declaration time, not the session time.
+7. **Keep the evidence, never commit it.** Retention is below. Logs and
+   transcripts contain internal host names or prompts, so they never
+   enter the repository. `.gitignore` covers `.provpaws/` and `*.jsonl` as
+   a safety net, but a renamed or copied file escapes a pattern: keep them
+   outside the repository.
+
+A withheld profile (see above) must not use `--evidence` today: the
+manifest would publish the observed deployment names and the endpoints.
+
+### Retention
+
+The maintainer owns this commitment. It applies to the maintainer's own
+sessions; a guest pull request owes no log (see "Guest contributions").
+
+| What | Kept | For how long | Where |
+| --- | --- | --- | --- |
+| Raw capture log | as captured | one year from capture | private storage of the maintainer, never committed |
+| Sanitized copy (the digest source of a manifest) | as declared from | one year from capture | same place, together with the raw log |
+| Scoping note (filter, digests, who, when) | one line per copy | as long as its copy | same place, next to the copy |
+| Transcript of a CLI or container session | copied out before the container goes | one year from the session | same place; its `sha256` is in the pull request |
+
+A manifest's `log_digest` can be re-checked only while the sanitized copy
+exists. After the period the digest stays in the record as a statement that
+a log existed, nothing more. If a log is lost earlier, say so in the pull
+request that relies on it; do not reconstruct one.
+
+Anyone who needs a log for a recall or an audit asks the maintainer. The
+logs are not shared by default because they hold internal host names or
+prompts.
+
+### What each harness gives you
+
+| Setup | Evidence | Limits |
+| --- | --- | --- |
+| Claude Code on the web | the `Claude-Session:` URL (`--session-ref` records it) and the platform's session record, which shows the configured and the served model | held outside your container; retention and access for others are not yours to promise. Compare configured and served model before you attest |
+| Claude Code in a CLI or container | the local transcript (`~/.claude/projects/<cwd>/<session>.jsonl`): returned and requested model per message, file paths of edits | written by the harness, but writable by the agent's user, lost with the container, kept 30 days by default. Copy it out, record its `sha256` in the pull request, never commit it. Count `assistant` records only: tool calls are stored twice |
+| OpenCode through the proxy | the capture log | as above |
+| OpenCode without the proxy, browser chat, copy and paste | the configured model at best | declare `manual` |
+
+`declare` has no option for a transcript digest yet; put it in the pull
+request text. The evidence says what a gateway, a provider or the harness
+recorded. It does not prove which model produced the lines (principle 8).
+
 ## Recall drill
 
 ```sh
