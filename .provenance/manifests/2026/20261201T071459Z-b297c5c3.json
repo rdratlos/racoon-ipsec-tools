@@ -1,0 +1,40 @@
+{
+  "schema_version": "2.0",
+  "provenance_id": "20261201T071459Z-b297c5c3",
+  "created": "2026-12-01T07:14:59Z",
+  "contributions": [
+    {
+      "profile": "kitch-qwen3-8-high@r1",
+      "role": "implementer",
+      "model": {
+        "family": "kitch",
+        "id": "hosted_vllm/Qwen3.8-Flash-Next-FP8"
+      },
+      "model_reported_by": "router",
+      "files": [
+        ".provenance/profiles/kitch-qwen3-8-high/r1.toml"
+      ],
+      "observed": [
+        {
+          "source": "capture-proxy",
+          "requests": 4,
+          "deployment": "hosted_vllm/Qwen3.8-Flash-Next-FP8"
+        }
+      ]
+    }
+  ],
+  "human_review": {
+    "reviewer": "thomas.reim@airbus.com",
+    "statement": "pending"
+  },
+  "session": {
+    "capture": {
+      "log_digest": "sha256:d46cfb7dae765b37e627760b6b1f1ca71d88f18235b5526d947a8d920f0bc202",
+      "requests": 4,
+      "window": [
+        "2026-11-30T09:35:39Z",
+        "2026-11-30T09:37:29Z"
+      ]
+    }
+  }
+}

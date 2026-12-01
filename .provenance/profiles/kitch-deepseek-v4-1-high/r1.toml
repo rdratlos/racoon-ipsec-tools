@@ -1,0 +1,21 @@
+schema_version = "1.0"
+id = "kitch-deepseek-v4-1-high"
+revision = 1
+harness = "opencode"
+owner = "rdratlos"
+status = "active"
+description = "OpenCode via the KITCH router, high-reasoning DeepSeek V4.1 Flash. User-visible name: KITCH-Deepseek-V4.1. OpenCode model key: kitch/Deepseek-V4.1-Flash-HighReasoning. KITCH route group: Deepseek-V4.1-Flash-HighReasoning. Router-reported deployment: hosted_vllm/Deepseek-V4.1-Flash. The family kitch is the router/provider boundary, not the upstream vendor. The route alias is not evidence of what ran; the gateway deployment is. Critical-path KITCH review needs a reviewer that is neither kitch nor the same upstream vendor (not Qwen, not DeepSeek), for example Claude/Anthropic; the tool does not enforce this."
+
+[[roles]]
+name = "implementer"
+model_family = "kitch"
+model_id = "hosted_vllm/Deepseek-V4.1-Flash"
+disclosure = "public"
+description = "Coding, tests, docs and other implementer scopes; AI-Scope records which."
+
+[[roles]]
+name = "reviewer"
+model_family = "kitch"
+model_id = "hosted_vllm/Deepseek-V4.1-Flash"
+disclosure = "public"
+description = "Review work. Same kitch family as the implementer and the Qwen KITCH profile, so not a dissimilar reviewer for KITCH critical-path output; neither is an alibaba-qwen or deepseek profile. Use an independent vendor such as Claude/Anthropic; the tool does not enforce this."

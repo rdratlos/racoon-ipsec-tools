@@ -1,0 +1,40 @@
+{
+  "schema_version": "2.0",
+  "provenance_id": "20261201T071912Z-ad41b62b",
+  "created": "2026-12-01T07:19:12Z",
+  "contributions": [
+    {
+      "profile": "kitch-deepseek-v4-1-high@r1",
+      "role": "implementer",
+      "model": {
+        "family": "kitch",
+        "id": "hosted_vllm/Deepseek-V4.1-Flash"
+      },
+      "model_reported_by": "router",
+      "files": [
+        ".provenance/profiles/kitch-deepseek-v4-1-high/r1.toml"
+      ],
+      "observed": [
+        {
+          "source": "capture-proxy",
+          "requests": 7,
+          "deployment": "hosted_vllm/Deepseek-V4.1-Flash"
+        }
+      ]
+    }
+  ],
+  "human_review": {
+    "reviewer": "thomas.reim@airbus.com",
+    "statement": "pending"
+  },
+  "session": {
+    "capture": {
+      "log_digest": "sha256:5894f8a811eaa207c6255264bc8af38a525aa3026043efac7f82b4cdc93b954f",
+      "requests": 7,
+      "window": [
+        "2026-12-01T07:17:32Z",
+        "2026-12-01T07:19:00Z"
+      ]
+    }
+  }
+}
