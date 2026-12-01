@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "provenance_id": "20261201T113109Z-507fd544",
+  "created": "2026-12-01T11:31:09Z",
+  "contributions": [
+    {
+      "profile": "claude-sonnet@r2",
+      "role": "implementer",
+      "model": {
+        "family": "anthropic-claude",
+        "id": "claude-sonnet-5-5"
+      },
+      "model_reported_by": "manual",
+      "files": [
+        ".gitignore",
+        ".provenance/README.md",
+        "doc/dev/agent-rules.md"
+      ]
+    }
+  ],
+  "human_review": {
+    "reviewer": "reimth@etik.com",
+    "statement": "pending"
+  }
+}
