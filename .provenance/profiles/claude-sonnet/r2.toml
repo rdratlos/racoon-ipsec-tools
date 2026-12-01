@@ -1,0 +1,16 @@
+# claude-sonnet r2: the model id is the one served in Claude Code sessions
+# (platform session record, session transcripts), not the older seed value
+# of r1. Once merged this file is immutable.
+schema_version = "1.0"
+id = "claude-sonnet"
+revision = 2
+harness = "claude-code"
+owner = "rdratlos"
+status = "active"
+description = "Claude Code, single agent, Sonnet model. Pins claude-sonnet-5-5, the id seen in a session record and a transcript; r1 pinned claude-sonnet-5."
+
+[[roles]]
+name = "implementer"
+model_family = "anthropic-claude"
+model_id = "claude-sonnet-5-5"
+disclosure = "public"
