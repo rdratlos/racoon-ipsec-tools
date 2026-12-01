@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "provenance_id": "20261201T113109Z-507fd544",
+  "reviewer": "reimth@etik.com",
+  "statement": "reviewed-and-tested",
+  "attested": "20261201T114410Z",
+  "commits": [
+    {
+      "patch_id": "8738c16fc5827060210e40ccdd9d0caaa67ef025",
+      "subject": "provenance: document evidence handling and retention, ignore logs"
+    }
+  ],
+  "tests": {
+    "command": "python3 -m unittest tools/test_prov.py",
+    "exit": 0,
+    "log_digest": "sha256:18e7cda3d5f49d421918b4b6e1c082b8076b1ca13a94b2fa7838fffc40d01e83",
+    "duration_s": 14.159
+  }
+}
