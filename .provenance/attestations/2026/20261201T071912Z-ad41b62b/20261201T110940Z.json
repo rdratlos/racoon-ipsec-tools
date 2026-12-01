@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "provenance_id": "20261201T071912Z-ad41b62b",
+  "reviewer": "thomas.reim@airbus.com",
+  "statement": "reviewed-and-tested",
+  "attested": "20261201T110940Z",
+  "commits": [
+    {
+      "patch_id": "cff5ab588de6cf6c6bcde7e48d02836eac436fba",
+      "subject": "provenance: strengthen kitch-deepseek reviewer policy"
+    }
+  ],
+  "tests": {
+    "command": "python3.11 -m unittest tools.test_prov",
+    "exit": 0,
+    "log_digest": "sha256:d6914e95c74fa7b6831f2430f094f9c30afaf348ff8eba18495ddc07902ff20a",
+    "duration_s": 32.146
+  }
+}
