@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "provenance_id": "20261201T111704Z-96651073",
+  "reviewer": "reimth@etik.com",
+  "statement": "reviewed-and-tested",
+  "attested": "20261201T112252Z",
+  "commits": [
+    {
+      "patch_id": "293b188b553959d2038261e1295094b96e3459d4",
+      "subject": "provenance: add profile claude-sonnet r2"
+    }
+  ],
+  "tests": {
+    "command": "python3 -m unittest tools/test_prov.py",
+    "exit": 0,
+    "log_digest": "sha256:001f438e2890ff825b624d02ad3219854ac7ea09828489f367e62cc2a8718bcb",
+    "duration_s": 14.384
+  }
+}
