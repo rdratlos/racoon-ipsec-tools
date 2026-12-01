@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "provenance_id": "20261201T111704Z-96651073",
+  "created": "2026-12-01T11:17:04Z",
+  "contributions": [
+    {
+      "profile": "claude-sonnet@r2",
+      "role": "implementer",
+      "model": {
+        "family": "anthropic-claude",
+        "id": "claude-sonnet-5-5"
+      },
+      "model_reported_by": "manual",
+      "files": [
+        ".provenance/profiles/claude-sonnet/r2.toml"
+      ]
+    }
+  ],
+  "human_review": {
+    "reviewer": "reimth@etik.com",
+    "statement": "pending"
+  }
+}
