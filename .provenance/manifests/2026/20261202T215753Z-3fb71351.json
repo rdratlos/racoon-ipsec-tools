@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "provenance_id": "20261202T215753Z-3fb71351",
+  "created": "2026-12-02T21:57:53Z",
+  "contributions": [
+    {
+      "profile": "claude-sonnet@r1",
+      "role": "implementer",
+      "model": {
+        "family": "anthropic-claude",
+        "id": "claude-sonnet-5"
+      },
+      "model_reported_by": "manual",
+      "files": [
+        "tools/coi-spec/README.md",
+        "tools/coi-spec/run.sh",
+        "tools/coi-spec/shim/incus"
+      ]
+    }
+  ],
+  "human_review": {
+    "reviewer": "noreply@anthropic.com",
+    "statement": "pending"
+  }
+}

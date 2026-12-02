@@ -31,6 +31,14 @@ failure of `coi health` is therefore still unexplained. Next evidence needed: th
 `incus launch images:alpine/edge t-probe2 -c security.idmap.isolated=true`, or run the tests on a
 separate Incus host or VM.
 
+**Trace (COI_TRACE=1):** `COI_TRACE=1 run.sh g1` puts `shim/incus` first in PATH and logs every incus
+command coi issues to `results/incus-trace.log` (arguments only). From a `coi health` trace
+(2026-11-28): coi runs `incus init coi-default NAME --ephemeral -c user.coi.managed=true
+-c security.nesting=true -c security.syscalls.intercept.mknod/setxattr=true
+-c linux.sysctl.net.ipv4.ip_unprivileged_port_start=0 -c security.guestapi=false`, then
+`config set NAME security.idmap.isolated=true` (when the default profile is not privileged), then
+`start`, then adds `workspace` and `mask-*` as disk devices with `shift=true` (masks `readonly=true`).
+
 Results: `results/<ID>.txt` in the spec's result-sheet format, `results/_summary.tsv`.
 `adapter.sh` is the only file that knows coi's CLI. It uses `coi run --profile P -- CMD`
 (from `coi --help`); whether `coi run` reuses a persistent container and which slot it

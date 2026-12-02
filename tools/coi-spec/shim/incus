@@ -1,0 +1,11 @@
+#!/bin/sh
+# Records every incus invocation made by coi (arguments only), then runs the real incus unchanged.
+# Enabled by run.sh when COI_TRACE=1. Log: $COI_TRACE_LOG.
+printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" >> "${COI_TRACE_LOG:-/dev/null}"
+self=$(cd "$(dirname "$0")" && pwd)
+oldifs=$IFS; IFS=:
+for d in $PATH; do
+  [ "$d" = "$self" ] && continue
+  [ -x "$d/incus" ] && { IFS=$oldifs; exec "$d/incus" "$@"; }
+done
+echo "incus shim: real incus not found in PATH" >&2; exit 127

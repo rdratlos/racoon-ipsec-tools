@@ -2,6 +2,11 @@
 # Usage: run.sh [discover|g1|g2|all|cleanup]   (run from a scratch project dir)
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/lib.sh"
+# COI_TRACE=1: log every incus command coi issues to results/incus-trace.log
+if [[ "${COI_TRACE:-0}" == 1 ]]; then
+  export COI_TRACE_LOG="$RESULTS/incus-trace.log"; export PATH="$HERE/shim:$PATH"
+  echo "tracing incus calls to $COI_TRACE_LOG"
+fi
 case "${1:-all}" in
   discover) bash "$HERE/00-discover.sh";;
   g1) bash "$HERE/tests/g1.sh";;
