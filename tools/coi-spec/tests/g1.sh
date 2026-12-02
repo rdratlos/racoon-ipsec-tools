@@ -4,6 +4,14 @@
 bash "$(dirname "$0")/fixtures.sh" >/dev/null
 sed_env() { sed -i "s/T_ENV = \"[^\"]*\"/T_ENV = \"$1\"/" "$PROFILES/t-a/config.toml" "$PROFILES/t-base/config.toml"; }
 
+t_begin G1.0 "idmap isolation of the container coi creates for a session"
+t_run coi_exec t-a true
+c="$(coi_container)"; t_note "test container: ${c:-none (baseline diff empty)}"
+t_sh "$INCUS_BIN config show '$c' --expanded | grep -i -E 'idmap|isolated'"
+if [[ -z "$c" ]]; then t_end FAIL "no new container found; adapter or container baseline wrong" "adapter"
+elif contains "$LAST_OUT" 'security.idmap.isolated: "true"'; then t_end OBSERVED "session container is idmap-isolated" "G6: uid separation present"
+else t_end OBSERVED "session container is NOT isolated: shares the host range (see volatile.idmap.current)" "G6 caveat: no uid separation from other containers on the shared range"; fi
+
 t_begin G1.1 "t-a, T_ENV v1 -> v2 between sessions"
 sed_env from-profile-v1
 t_run coi_exec t-a bash -c 'env | grep ^T_'; s1="$LAST_OUT"

@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "provenance_id": "20261202T220242Z-235917d8",
+  "created": "2026-12-02T22:02:42Z",
+  "contributions": [
+    {
+      "profile": "claude-sonnet@r1",
+      "role": "implementer",
+      "model": {
+        "family": "anthropic-claude",
+        "id": "claude-sonnet-5"
+      },
+      "model_reported_by": "manual",
+      "files": [
+        "tools/coi-spec/tests/g1.sh"
+      ]
+    }
+  ],
+  "human_review": {
+    "reviewer": "noreply@anthropic.com",
+    "statement": "pending"
+  }
+}
