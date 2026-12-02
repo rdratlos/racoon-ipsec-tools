@@ -240,13 +240,23 @@ Rules:
 - **Record what entered the diff.** `files` lists paths whose committed
   content contains output of that contribution. Models used only for
   search or explanation need not appear. Review-only roles have `files: []`.
-- **`model_reported_by`** — `api` (the provider said so), `config` (the
-  harness was configured so), `manual` (declared by hand). This makes the
-  self-reporting weakness explicit rather than hiding it.
+- **`model_reported_by`** — who vouches for the model name, weakest
+  first: `manual` (declared by a person, or relayed by an agent from what
+  its harness told it; the default of `declare`), `config` (a tool read
+  it from the harness configuration), `router` (a gateway sat between
+  harness and provider, and only the gateway's report says what answered,
+  §4b), `api` (a provider response with no gateway signal named exactly
+  the declared model, §4b). This makes the self-reporting weakness
+  explicit rather than hiding it. `router` and `api` come from a tool, not
+  from typing: `declare` derives them from a capture log, refuses
+  `--reported-by router` without one, and refuses `config` when the log
+  shows a gateway. Its `--model ROLE=ID` option records `api` and is
+  reserved for a tool that read the provider's response.
 - **Silent substitution.** If an `api`-reported model differs from the
-  profile role's model, a provider, router or moving alias swapped it.
-  `verify` warns; `config`/`manual` mismatches fail —
-  change the profile instead.
+  profile role's model, a provider or moving alias swapped it. `verify`
+  warns; `config`, `manual` and `router` mismatches fail — change the
+  profile instead. An observation that differs from the declared model
+  warns (§4b).
 - **`human_review.statement = "pending"`** is what an agent writes when it
   runs `declare`. The manifest stays as the agent wrote it; approval is the
   separate attestation (§4a).
@@ -257,7 +267,10 @@ Rules:
   new `manifest-v2` file, and v1 records stay valid forever. Schema files
   are immutable once merged, like the records they describe; a manifest
   is validated against the schema of its own major version, read from the
-  base of the verified range (§6).
+  base of the verified range (§6). `manifest-v2.schema.json` adds the
+  evidence of §4b; `declare` writes `schema_version = "2.0"` only when it
+  is given evidence. A v1 manifest that carries `observed` fails
+  validation.
 
 ### 4a. Attestation — the human approval (`prov attest`)
 
@@ -320,6 +333,65 @@ maintainer key, and is replaced by a plain "no signers at base" error,
 token — FIDO2 `sk-` keys, or an OpenPGP card serving SSH through gpg-agent
 — with touch required proves human presence; the agent never holds the
 key. The agent-environment check in step 1 is only a speed bump.
+
+**Key custody is part of the control.** A harness that runs under the
+human's own account (OpenCode, a local CLI) can reach a signing key that
+an agent socket (ssh-agent, gpg-agent) still holds in its cache after the
+human signed something. The approval key should therefore be used for
+nothing else and be listed in `allowed_signers`; every signature requires
+touch (a FIDO2 `ed25519-sk` key with `verify-required`, or an OpenPGP card
+with a signature touch policy); the key is not cached; and, where
+possible, the agent runs without access to the signing socket (a separate
+user, or a container). `agent_env` lists `CLAUDECODE`, `AI_AGENT` and
+`OPENCODE`; OpenCode 1.19.3 sets `OPENCODE=1`.
+
+### 4b. Evidence from the wire (schema 2.0)
+
+A declaration says what someone believed ran. Evidence says what a
+provider or gateway reported. It comes from a capture proxy between the
+harness and the model endpoint (§7). `declare --evidence
+capture-log:PATH` turns the proxy's log into two additions of schema 2.0;
+v1 records stay valid.
+
+- **`observed[]`**, per contribution: what the log showed. `id` is a
+  response model, `deployment` a gateway's deployment name (from its
+  headers or body fields), `requests` the number of log entries that
+  showed it, and `source = "capture-proxy"`. Behind a gateway, a route
+  label echoed back as the response model is recorded as a deployment
+  only, never as an `id`.
+- **`session.capture`**: the SHA-256 of the log file as given to
+  `declare`, the number of completion requests in it (health and
+  model-list calls are not counted), the first and last entry time
+  (`window`) and the origins the proxy reached (`endpoints`).
+
+Trust is derived, not typed:
+
+- a gateway signal anywhere in the log makes the contribution `router`,
+  and the declared model stays the profile's. A signal is a LiteLLM or
+  Routify response header (`x-litellm-*`, `x-routify-*`), or a response
+  body field the proxy recorded as a router or deployment name;
+- `api` needs at least one direct provider response, and every such
+  response must name exactly the declared model. Otherwise the record
+  stays as declared, and `verify` warns about the difference;
+- a log the reader cannot fully parse (not JSON, cut short, not UTF-8, an
+  entry without a path) is refused instead of being answered with less.
+
+`verify` never re-reads the log; it checks the record. An observed `id`
+that differs from the declared model warns ("substitution?"). A
+deployment that does not exactly match a disclosed model of the profile
+warns too ("undisclosed or retired"; not a failure). An observation never
+rewrites the profile.
+
+The log itself never enters the repository. Its digest proves that a log
+existed and can be re-checked while the maintainer keeps the log. The
+procedure and the retention period are in `.provenance/README.md` on
+`develop` ("Evidence handling", "Retention"). Two limits stand today:
+
+- a withheld profile must not use `--evidence`: the manifest would
+  publish the observed deployment names and the endpoints;
+- a gateway that sends none of the signals above and passes the
+  provider's model name through is recorded as `api` (see Open
+  questions).
 
 **Maintainer workstation.** Signing and verifying approvals needs Git
 ≥ 2.34 (SSH signing; `user.signingkey` as a path to a `.pub` file, since
@@ -409,6 +481,15 @@ is to call it (or produce identical output):
   configuration (per-agent model pinning maps directly onto profile roles)
   and its plugin/event mechanism. *Hook points to be verified when Phase 3
   starts.*
+- **Capture proxy** (any harness whose base URL can be pointed at it):
+  `tools/provcap-proxy.py` passes requests through to the provider or
+  gateway unchanged, apart from its own call-id header, and logs per
+  request the requested model, the response model, the gateway's
+  deployment headers or body fields, the status and the endpoint
+  reached. Request bodies are never logged; response bodies only with
+  `--log-bodies`, which is off by default. For OpenCode it is the only
+  client-side source of `router` or `api` evidence, because OpenCode
+  keeps only the configured model. Its log feeds §4b.
 - **Config cross-check** (Phase 3): CI compares harness configuration in
   the repository (`.opencode/`, `.claude/`) against the profiles it claims,
   so a pinned model cannot drift silently from the record.
@@ -436,6 +517,10 @@ reporting in `schema_cross_check.py`'s `[OK  ]`/`[WARN]`/`[FAIL]` style.
   tree.
 - `prov declare --contrib <id>@r<N>:<role>[=file,…] … --scope …` — writes
   and stages a manifest, prints trailers. `--statement pending` for agents.
+  `--reported-by manual|config|router` (default `manual`; `router` only
+  with evidence); `--evidence capture-log:PATH` derives `router` or `api`
+  and writes schema 2.0 (§4b); `--session-ref` records an opaque session
+  reference such as a `Claude-Session` URL.
 - `prov attest [--range BASE..HEAD] [--test CMD] [--test-log FILE]` —
   the human approval (§4a): tests, sign-off, signed approval commit.
 - `prov intake --pr <N>` — the maintainer's intake of a guest pull request
@@ -691,16 +776,35 @@ through gpg-agent, minimum versions, and a table of common signing errors);
 
 - Should `main` carry its own `provenance` workflow (mirror of
   `develop-provenance.yml`), or is `develop` the only enforcement point?
-- Disclosure of `KITCH-Coder`: keep `withheld` with an owner-resolved
-  reference, or publish the model?
+- `KITCH-Coder`: the route is replaced by public, route-specific KITCH
+  profiles with family `kitch` (PR #193); `opencode-kitch@r1` is to be
+  retired by a new revision (issue #177).
+- Family strings are compared literally. Should a family that is unknown,
+  or a route boundary such as `kitch`, never count as dissimilar? Today a
+  reviewer with family `alibaba-qwen` counts as dissimilar from a `kitch`
+  writer served by a Qwen deployment; the profiles state the stricter
+  review rule, but nothing enforces it.
+- Exact model ids in profiles need a new revision for every model release
+  (issue #166).
+- Should `attest` ask the human to classify every commit in the range,
+  declared or not (issue #199)?
+- Pin the checker's dependencies and record the test environment in the
+  attestation (issue #200)?
+- Withheld profiles and evidence: map observed deployments to neutral
+  references through a mapping the owner keeps, or record only the
+  digest?
+- Gateways with other signal names: configurable signal names in
+  `policy.toml`, or an endpoint registry kept by the owner?
+- Claude Code (Phase 2): read the session transcript, which records the
+  returned model per message, in `declare`; and record the digest of a
+  privately kept transcript in `session.digest`, for which `declare` has
+  no option yet?
 - Should `docs` and `tests` scopes in critical paths also require
   dissimilar review? (Currently: no — only `code` and `refactor`.)
 - Substitution is fixed to `warn` (§11.6). Reintroduce `fail` once
   adapters report `api` models reliably?
 - Is a per-file `files` list enough, or do we want line ranges for the
   first few sessions to measure how often AI and human edits interleave?
-- OpenCode's environment marker for `attestation.agent_env` (to be verified;
-  `CLAUDECODE` and `AI_AGENT` are listed today).
 - `prov intake`: how much of the guest's free text can be mapped
   automatically to an existing profile, and how much stays a manual
   decision at intake?
@@ -881,3 +985,28 @@ The structure is deliberately not racoon-specific: agent roles, project
 rules file, pre-PR checks and a generated pull request text. The same
 layout can serve as a template for in-house harness setups; only the
 profile content, critical-path list and checks change.
+
+## Appendix D: statements of §4 and §4b and the tests that show them
+
+Principle 18: RFC text never runs ahead of what the checker demonstrably
+does. Each statement below names the test in `tools/test_prov.py` on
+`develop` (commit `25ee001`) that shows it.
+
+| Statement | Test |
+| --- | --- |
+| `declare` records `manual` unless told otherwise | `test_declare_without_reported_by_records_manual` |
+| An `api`-reported model that differs from the profile warns | `test_api_reported_substitution_warns` |
+| A gateway signal anywhere in the log gives `router`, never `api` | `test_gateway_signal_sets_router_itself`, `test_mixed_gateway_log_never_gives_api`, `test_nameless_gateway_entry_still_gives_router` |
+| With `router`, the declared model stays the profile's | `test_router_evidence_declares_router_and_keeps_profile_model` |
+| `--reported-by router` without evidence is refused | `test_router_reported_by_needs_evidence` |
+| `--reported-by config` against a gateway log is refused | `test_config_reported_by_contradicts_gateway_evidence` |
+| `api` only when every direct response names the declared model; otherwise `verify` warns | `test_agreement_upgrades_to_api_trust`, `test_disagreement_keeps_declared_and_warns_on_verify` |
+| A route label echoed by a gateway is recorded as a deployment, not an `id` | `test_route_echo_records_deployment_not_id` |
+| Requests are counted, not assumed | `test_requests_counted_not_assumed` |
+| Endpoints are recorded as observed, never guessed | `test_capture_binding_records_endpoints_never_guesses` |
+| The deployment is picked by its field name | `test_deployment_picked_by_name_not_by_sorting`, `test_deployment_from_body_when_no_header` |
+| A log that cannot be fully parsed is refused | `test_truncated_log_refused`, `test_invalid_utf8_log_refused`, `test_non_object_line_refused`, `test_entry_without_path_refused` |
+| A deployment that matches no disclosed model warns, exact match only | `test_unmapped_deployment_warns_not_fails`, `test_exact_deployment_name_is_known`, `test_partial_deployment_name_is_not_known` |
+| A v1 manifest with `observed` fails | `test_observed_in_v1_manifest_fails` |
+| A schema version first introduced in the range fails | `test_new_schema_version_introduced_in_range_must_be_merged_first` |
+| `attest` refuses to run under OpenCode | `test_attest_refused_in_opencode_session` |
