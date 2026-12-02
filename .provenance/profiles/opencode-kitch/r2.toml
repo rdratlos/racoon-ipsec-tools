@@ -1,0 +1,20 @@
+# opencode-kitch r2: retires the profile (issue 177). KITCH-Coder is a route
+# label of the KITCH router, not a model. New OpenCode/KITCH work uses the
+# route-specific profiles kitch-qwen3-8-high and kitch-deepseek-v4-1-high.
+# r1 stays as merged; manifests declared against it keep resolving to r1.
+# "retired" is not enforced by verify; "withheld" is kept on purpose: it is
+# the enforced rule that keeps this route out of critical paths.
+schema_version = "1.0"
+id = "opencode-kitch"
+revision = 2
+harness = "opencode"
+owner = "rdratlos"
+status = "retired"
+description = "Retired: use kitch-qwen3-8-high or kitch-deepseek-v4-1-high. OpenCode via the KITCH router route KITCH-Coder. KITCH-Coder is a route label, not a model; the family kitch is the router boundary, as in the kitch-* profiles. Observed, not a mapping: the KITCH-Coder route group showed 1775 requests from 2026-10-22 to 2026-11-24, all with the deployment header hosted_vllm/Qwen3.8-Flash-Next-FP8, while the body field router_model_name varied (NoReasoning 467, Qwen3.8-Flash-Next 9, absent 1299)."
+
+[[roles]]
+name = "implementer"
+model_family = "kitch"
+model_id = "KITCH-Coder"
+disclosure = "withheld"
+description = "Route label, not a model. Withheld keeps it out of critical paths while retirement is not enforced."
