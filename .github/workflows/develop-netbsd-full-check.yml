@@ -139,7 +139,7 @@ jobs:
           echo "=== Guard scripts overlaid from $GITHUB_SHA onto '$DISPATCH_REF' source ==="
 
       - name: Build and gate on NetBSD 10
-        uses: cross-platform-actions/action@v1.8.0
+        uses: cross-platform-actions/action@v1.9.0
         with:
           operating_system: netbsd
           architecture: x86_64
